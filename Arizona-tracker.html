@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundayo Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --shadow: 0 14px 35px rgba(31, 41, 55, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eef2ff, #fdf2f8, #ecfeff);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 48px);
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      backdrop-filter: blur(10px);
+    }
+
+    .main-card {
+      position: sticky;
+      top: 20px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .main-card { position: static; }
+    }
+
+    .main-progress-text {
+      font-weight: 800;
+      font-size: 24px;
+      margin: 12px 0 4px;
+    }
+
+    .main-goal-text {
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .bottle-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: 350px;
+      position: relative;
+    }
+
+    .bottle {
+      width: 170px;
+      height: 300px;
+      border: 8px solid #334155;
+      border-radius: 28px 28px 44px 44px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, rgba(255,255,255,0.65), rgba(255,255,255,0.25));
+      box-shadow: inset 12px 0 18px rgba(255,255,255,0.5), inset -10px 0 15px rgba(15,23,42,0.12);
+    }
+
+    .bottle::before {
+      content: "";
+      position: absolute;
+      width: 86px;
+      height: 46px;
+      border: 8px solid #334155;
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+      top: -53px;
+      left: 34px;
+      background: #f8fafc;
+    }
+
+    .cap {
+      width: 108px;
+      height: 34px;
+      background: #334155;
+      border-radius: 12px 12px 5px 5px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+    }
+
+    .fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      transition: height 900ms cubic-bezier(.22, 1, .36, 1);
+      background: linear-gradient(180deg, #93c5fd, #3b82f6);
+      border-radius: 16px 16px 34px 34px;
+    }
+
+    .fill::after {
+      content: "";
+      position: absolute;
+      top: -13px;
+      left: -10%;
+      width: 120%;
+      height: 26px;
+      background: rgba(255,255,255,0.35);
+      border-radius: 50%;
+      animation: wave 2.8s ease-in-out infinite;
+    }
+
+    @keyframes wave {
+      0%, 100% { transform: translateX(-5px) rotate(-1deg); }
+      50% { transform: translateX(5px) rotate(1deg); }
+    }
+
+    .milestone-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 4;
+    }
+
+    .milestone-label {
+      position: absolute;
+      right: 7px;
+      transform: translateY(50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+      z-index: 6;
+      background: rgba(255,255,255,0.65);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .city-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 950px) {
+      .city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .city-grid { grid-template-columns: 1fr; }
+    }
+
+    .city-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .city-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .city-name {
+      font-weight: 800;
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .city-total {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 4px 0 0;
+    }
+
+    .badge {
+      min-width: 42px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-weight: 800;
+      font-size: 13px;
+      color: white;
+    }
+
+    .mini-area {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .mini-bottle {
+      width: 70px;
+      height: 145px;
+      border: 5px solid #334155;
+      border-radius: 16px 16px 24px 24px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.55);
+      flex: 0 0 auto;
+      box-shadow: inset 6px 0 10px rgba(255,255,255,0.55), inset -6px 0 10px rgba(15,23,42,0.12);
+    }
+
+    .mini-bottle::before {
+      content: "";
+      position: absolute;
+      width: 38px;
+      height: 22px;
+      border: 5px solid #334155;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      top: -27px;
+      left: 11px;
+      background: #fff;
+    }
+
+    .mini-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      transition: height 800ms cubic-bezier(.22, 1, .36, 1);
+      border-radius: 10px 10px 18px 18px;
+    }
+
+    .mini-fill::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: -10%;
+      width: 120%;
+      height: 14px;
+      background: rgba(255,255,255,0.36);
+      border-radius: 50%;
+    }
+
+    .controls {
+      flex: 1;
+      min-width: 0;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 4px rgba(96,165,250,0.2);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 800;
+      color: white;
+      transition: transform 150ms ease, opacity 150ms ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); opacity: 0.85; }
+
+    .add-btn { background: #2563eb; }
+    .set-btn { background: #475569; }
+    .reset-btn { background: #dc2626; }
+    .export-btn { background: #059669; }
+
+    .footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .footer-actions { grid-template-columns: 1fr; }
+    }
+
+    .celebration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .celebration.show { display: block; }
+
+    .confetti {
+      position: absolute;
+      top: -20px;
+      width: 12px;
+      height: 18px;
+      border-radius: 4px;
+      animation: fall 1.9s linear forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-30px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 24px;
+      transform: translateX(-50%) translateY(-20px);
+      background: #111827;
+      color: white;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: 250ms ease;
+      z-index: 60;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Foundayo Tracker</h1>
+      <p class="subtitle">Main Goal: 1,202 | Each City Goal: 200 | Auto-saves in this browser</p>
+    </header>
+
+    <div class="layout">
+      <section class="card main-card">
+        <h2>Main Bottle</h2>
+        <div class="bottle-wrap">
+          <div class="bottle" aria-label="Main pill bottle progress">
+            <div class="cap"></div>
+            <div class="fill" id="mainFill"></div>
+            <div class="milestone-line" style="bottom:25%"></div>
+            <div class="milestone-label" style="bottom:25%">25%</div>
+            <div class="milestone-line" style="bottom:50%"></div>
+            <div class="milestone-label" style="bottom:50%">50%</div>
+            <div class="milestone-line" style="bottom:75%"></div>
+            <div class="milestone-label" style="bottom:75%">75%</div>
+            <div class="milestone-line" style="bottom:100%"></div>
+            <div class="milestone-label" style="bottom:100%">100%</div>
+          </div>
+        </div>
+        <p class="main-progress-text" id="mainProgressText">0 / 1,202</p>
+        <p class="main-goal-text" id="mainPercentText">0% complete</p>
+        <div class="footer-actions">
+          <button class="export-btn" onclick="downloadBackup()">Download Backup</button>
+          <button class="reset-btn" onclick="resetAll()">Reset All</button>
+        </div>
+      </section>
+
+      <section class="city-grid" id="cityGrid"></section>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MAIN_GOAL = 1202;
+    const CITY_GOAL = 200;
+    const STORAGE_KEY = "arizonaPillBottleTrackerV1";
+
+    const cities = [
+      { name: "Flagstaff", color: "#2563eb" },
+      { name: "Mesa", color: "#f97316" },
+      { name: "Peoria", color: "#16a34a" },
+      { name: "Scottsdale", color: "#9333ea" },
+      { name: "Phoenix North", color: "#dc2626" },
+      { name: "Phoenix Central", color: "#0891b2" }
+    ];
+
+    let state = loadState();
+
+    function defaultState() {
+      const totals = {};
+      const milestones = { main: [], cities: {} };
+      cities.forEach(city => {
+        totals[city.name] = 0;
+        milestones.cities[city.name] = [];
+      });
+      return { totals, milestones };
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return defaultState();
+      try {
+        const parsed = JSON.parse(saved);
+        const fresh = defaultState();
+        return {
+          totals: { ...fresh.totals, ...(parsed.totals || {}) },
+          milestones: {
+            main: parsed.milestones?.main || [],
+            cities: { ...fresh.milestones.cities, ...(parsed.milestones?.cities || {}) }
+          }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString();
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function getMainTotal() {
+      return Object.values(state.totals).reduce((sum, value) => sum + Number(value || 0), 0);
+    }
+
+    function percent(value, goal) {
+      return clamp((value / goal) * 100, 0, 100);
+    }
+
+    function render() {
+      const grid = document.getElementById("cityGrid");
+      grid.innerHTML = "";
+
+      cities.forEach(city => {
+        const total = Number(state.totals[city.name] || 0);
+        const pct = percent(total, CITY_GOAL);
+
+        const card = document.createElement("article");
+        card.className = "card city-card";
+        card.innerHTML = `
+          <div class="city-head">
+            <div>
+              <h3 class="city-name">${city.name}</h3>
+              <p class="city-total">${formatNumber(total)} / ${formatNumber(CITY_GOAL)}</p>
+            </div>
+            <div class="badge" style="background:${city.color}">${Math.round(pct)}%</div>
+          </div>
+          <div class="mini-area">
+            <div class="mini-bottle">
+              <div class="mini-fill" style="height:${pct}%; background:linear-gradient(180deg, ${city.color}99, ${city.color});"></div>
+              <div class="milestone-line" style="bottom:25%"></div>
+              <div class="milestone-line" style="bottom:50%"></div>
+              <div class="milestone-line" style="bottom:75%"></div>
+            </div>
+            <div class="controls">
+              <label for="input-${city.name.replaceAll(" ", "-")}">Weekly update</label>
+              <input id="input-${city.name.replaceAll(" ", "-")}" type="number" min="0" step="1" placeholder="Enter amount" />
+              <div class="buttons">
+                <button class="add-btn" onclick="addValue('${city.name}')">Add</button>
+                <button class="set-btn" onclick="setValue('${city.name}')">Set Total</button>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateMainBottle();
+    }
+
+    function updateMainBottle() {
+      const mainTotal = getMainTotal();
+      const mainPct = percent(mainTotal, MAIN_GOAL);
+      document.getElementById("mainFill").style.height = `${mainPct}%`;
+      document.getElementById("mainProgressText").textContent = `${formatNumber(mainTotal)} / ${formatNumber(MAIN_GOAL)}`;
+      document.getElementById("mainPercentText").textContent = `${Math.round(mainPct)}% complete`;
+    }
+
+    function getInput(cityName) {
+      const id = `input-${cityName.replaceAll(" ", "-")}`;
+      const input = document.getElementById(id);
+      const value = Number(input.value || 0);
+      input.value = "";
+      return value;
+    }
+
+    function addValue(cityName) {
+      const value = getInput(cityName);
+      if (!Number.isFinite(value) || value <= 0) return showToast("Enter a number greater than 0.");
+      const beforeCity = Number(state.totals[cityName] || 0);
+      const beforeMain = getMainTotal();
+      state.totals[cityName] = beforeCity + value;
+      checkMilestones(cityName, beforeCity, state.totals[cityName], beforeMain, getMainTotal());
+      saveState();
+      render();
+    }
+
+    function setValue(cityName) {
+      const value = getInput(cityName);
+      if (!Number.isFinite(value) || value < 0) return showToast("Enter a number 0 or higher.");
+      const beforeCity = Number(state.totals[cityName] || 0);
+      const beforeMain = getMainTotal();
+      state.totals[cityName] = value;
+      checkMilestones(cityName, beforeCity, value, beforeMain, getMainTotal());
+      saveState();
+      render();
+    }
+
+    function crossedMilestone(before, after, goal, achievedList) {
+      const milestones = [25, 50, 75, 100];
+      const beforePct = percent(before, goal);
+      const afterPct = percent(after, goal);
+      return milestones.find(m => beforePct < m && afterPct >= m && !achievedList.includes(m));
+    }
+
+    function checkMilestones(cityName, beforeCity, afterCity, beforeMain, afterMain) {
+      const cityMilestone = crossedMilestone(beforeCity, afterCity, CITY_GOAL, state.milestones.cities[cityName]);
+      if (cityMilestone) {
+        state.milestones.cities[cityName].push(cityMilestone);
+        celebrate(`${cityName} reached ${cityMilestone}%!`);
+      }
+
+      const mainMilestone = crossedMilestone(beforeMain, afterMain, MAIN_GOAL, state.milestones.main);
+      if (mainMilestone) {
+        state.milestones.main.push(mainMilestone);
+        celebrate(`Main bottle reached ${mainMilestone}%!`);
+      }
+    }
+
+    function celebrate(message) {
+      showToast(message);
+      const celebration = document.getElementById("celebration");
+      celebration.innerHTML = "";
+      celebration.classList.add("show");
+
+      const colors = cities.map(c => c.color).concat(["#facc15", "#ec4899", "#22c55e"]);
+      for (let i = 0; i < 90; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 0.45 + "s";
+        piece.style.animationDuration = 1.4 + Math.random() * 1.4 + "s";
+        celebration.appendChild(piece);
+      }
+
+      setTimeout(() => celebration.classList.remove("show"), 2500);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function resetAll() {
+      const confirmed = confirm("Reset all city totals and milestones?");
+      if (!confirmed) return;
+      state = defaultState();
+      saveState();
+      render();
+      showToast("Tracker reset.");
+    }
+
+    function downloadBackup() {
+      const backup = {
+        project: "Foundayo Tracker",
+        mainGoal: MAIN_GOAL,
+        cityGoal: CITY_GOAL,
+        savedAt: new Date().toISOString(),
+        totals: state.totals,
+        mainTotal: getMainTotal()
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "arizona-pill-bottle-tracker-backup.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup downloaded.");
+    }
+
+    render();
+  </script>
+</body>
+</html>
